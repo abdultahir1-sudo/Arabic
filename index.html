@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yalla! — Levantine Arabic</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Yalla!">
+<meta name="theme-color" content="#6b7f3e">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%236b7f3e'/%3E%3Ctext x='50' y='68' font-size='50' text-anchor='middle' fill='white'%3E%D9%8A%D9%84%D8%A7%3C/text%3E%3C/svg%3E">
+<style>
+:root { color-scheme: light;
+  --bg:#faf6f0; --card:#ffffff; --ink:#2d2a26; --muted:#8a8378;
+  --olive:#6b7f3e; --olive-d:#55662f; --terra:#c96f4a; --terra-d:#b25a37;
+  --gold:#e0a52e; --sand:#f0e8db; --line:#e8e0d3; --green:#3f9d63; --red:#cf5548;
+  --r:14px; --shadow:0 2px 10px rgba(60,50,30,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.ar{font-family:"Geeza Pro","Noto Naskh Arabic","Arabic Typesetting",serif;direction:rtl}
+header{background:linear-gradient(135deg,var(--olive) 0%,var(--olive-d) 100%);color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header h1{font-size:22px;letter-spacing:.3px}
+header h1 span{font-weight:400;opacity:.85;font-size:16px}
+.statbar{display:flex;gap:14px;align-items:center}
+.stat{background:rgba(255,255,255,.15);border-radius:20px;padding:5px 13px;font-size:14px;font-weight:600;display:flex;gap:6px;align-items:center}
+nav{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{flex:1;border:none;background:none;padding:13px 6px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--terra-d);border-bottom-color:var(--terra)}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+h2{font-size:18px;margin-bottom:10px}
+h3{font-size:15px;margin-bottom:8px}
+.sub{color:var(--muted);font-size:13px}
+.pill{display:inline-block;background:var(--sand);border-radius:12px;padding:2px 10px;font-size:12px;font-weight:600;color:var(--olive-d)}
+.btn{border:none;border-radius:10px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;background:var(--terra);color:#fff}
+.btn:hover{background:var(--terra-d)}
+.btn.ghost{background:var(--sand);color:var(--olive-d)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+/* home */
+.goalwrap{display:flex;gap:18px;align-items:center}
+.ring{width:92px;height:92px;flex:none}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.badge{text-align:center;padding:12px 6px;border-radius:12px;background:var(--sand);opacity:.35;filter:grayscale(1)}
+.badge.won{opacity:1;filter:none;background:#fdf3d7;border:1px solid var(--gold)}
+.badge .ico{font-size:26px}
+.badge .nm{font-size:11px;font-weight:700;margin-top:4px}
+/* lessons */
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.lgrid{grid-template-columns:1fr}}
+.lcard{cursor:pointer;position:relative}
+.lcard .done{position:absolute;top:12px;right:14px;color:var(--green);font-size:18px}
+.phrase{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px dashed var(--line)}
+.phrase:last-child{border-bottom:none}
+.phrase .arb{font-size:21px}
+.phrase .tr{font-weight:700;font-size:14px}
+.phrase .en{color:var(--muted);font-size:13px}
+.spk{border:none;background:var(--sand);border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:15px;flex:none}
+.note{background:#f3efe4;border-left:4px solid var(--gold);border-radius:8px;padding:10px 12px;font-size:13px;margin:12px 0}
+/* quiz */
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:13px;font-size:16px;cursor:pointer;text-align:center}
+.opt:hover{border-color:var(--terra)}
+.opt.right{border-color:var(--green);background:#e9f6ee}
+.opt.wrong{border-color:var(--red);background:#fbeae8}
+.qbar{height:8px;background:var(--sand);border-radius:4px;overflow:hidden;margin-bottom:14px}
+.qbar div{height:100%;background:var(--olive);transition:width .3s}
+/* flashcards */
+.fcard{perspective:900px;cursor:pointer;height:190px;margin-bottom:14px}
+.finner{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fcard.flip .finner{transform:rotateY(180deg)}
+.fface{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px}
+.fback{transform:rotateY(180deg)}
+.frow{display:flex;gap:10px;justify-content:center}
+/* media */
+.mitem{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);align-items:center}
+.mitem:last-child{border-bottom:none}
+.mitem a{color:var(--terra-d)}
+/* chat */
+.chatbox{display:flex;flex-direction:column;gap:10px;min-height:280px;max-height:52vh;overflow-y:auto;padding:6px 2px;margin-bottom:12px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.55;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:var(--olive);color:#fff;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--sand);border-bottom-left-radius:4px}
+.msg.ai .ar{font-size:18px}
+.chatrow{display:flex;gap:8px}
+.chatrow input{flex:1;border:2px solid var(--line);border-radius:12px;padding:11px 14px;font-size:15px;font-family:inherit;background:var(--card)}
+.chatrow input:focus{outline:none;border-color:var(--terra)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:6px 12px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--terra)}
+.dots{display:inline-block}.dots::after{content:"…";animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+.mic{border:none;border-radius:12px;width:48px;font-size:20px;cursor:pointer;background:var(--sand);flex:none}
+.mic.rec{background:var(--red);color:#fff;animation:pulse 1.1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(207,85,72,.25)}}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:24px;font-weight:600;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+.center{text-align:center}
+.big{font-size:34px}
+.mt{margin-top:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Yalla! <span class="ar">يلا نحكي عربي</span></h1>
+  <div class="statbar">
+    <div class="stat">🔥 <span id="hStreak">0</span></div>
+    <div class="stat">⭐ <span id="hXp">0</span> XP</div>
+    <div class="stat">Lv <span id="hLv">1</span></div>
+  </div>
+</header>
+<nav>
+  <button data-t="home" class="on">Home</button>
+  <button data-t="lessons">Lessons</button>
+  <button data-t="review">Review</button>
+  <button data-t="talk">Talk</button>
+  <button data-t="media">Media</button>
+</nav>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const LESSONS = [
+{id:"greet", title:"Greetings", ar:"التحيات", note:"In Palestine and Jordan, greetings are warm and layered — expect a few back-and-forths before any conversation starts. Reply to 'kīf ḥālak?' with 'il-ḥamdilla' even on a bad day.", phrases:[
+ ["مرحبا","marḥaba","hello"],
+ ["أهلاً وسهلاً","ahlan w sahlan","welcome / hi!"],
+ ["صباح الخير","ṣabāḥ il-khēr","good morning"],
+ ["صباح النور","ṣabāḥ in-nūr","good morning (reply)"],
+ ["مسا الخير","masa il-khēr","good evening"],
+ ["كيف حالك؟","kīf ḥālak? (m) / ḥālek? (f)","how are you?"],
+ ["منيح","mnīḥ (m) / mnīḥa (f)","good / fine"],
+ ["الحمد لله","il-ḥamdilla","I'm fine, thank God"],
+ ["شو أخبارك؟","shū akhbārak?","what's new with you?"],
+ ["تمام","tamām","great / all good"],
+ ["مع السلامة","ma3 is-salāme","goodbye"],
+ ["تصبح على خير","tiṣbaḥ 3ala khēr","good night"]]},
+{id:"intro", title:"Introducing Yourself", ar:"التعارف", note:"'tsharrafna' (we're honored) is the standard 'nice to meet you'. Saying 'ana bat3allam 3arabi' instantly wins people over — Levantines love helping learners.", phrases:[
+ ["شو اسمك؟","shū ismak? (m) / ismek? (f)","what's your name?"],
+ ["اسمي...","ismi...","my name is..."],
+ ["من وين إنت؟","min wēn inta? (m) / inti? (f)","where are you from?"],
+ ["أنا من...","ana min...","I'm from..."],
+ ["تشرفنا","tsharrafna","nice to meet you"],
+ ["وين ساكن؟","wēn sāken? (m) / sākne? (f)","where do you live?"],
+ ["ساكن في...","sāken fi...","I live in..."],
+ ["قديش عمرك؟","addēsh 3umrak?","how old are you?"],
+ ["بتحكي إنجليزي؟","btiḥki inglīzi?","do you speak English?"],
+ ["بحكي شوي عربي","baḥki shway 3arabi","I speak a little Arabic"],
+ ["أنا بتعلم عربي","ana bat3allam 3arabi","I'm learning Arabic"]]},
+{id:"polite", title:"Politeness & Survival", ar:"المجاملات", note:"'yislamu īdēk' (bless your hands) is the warmest thank-you — use it when someone cooks for you or does you a favor. 'shway shway' is your best friend: ask people to slow down!", phrases:[
+ ["لو سمحت","law samaḥt","please / excuse me"],
+ ["شكراً","shukran","thank you"],
+ ["عفواً","3afwan","you're welcome"],
+ ["يسلمو إيديك","yislamu īdēk","bless your hands (big thanks)"],
+ ["آسف","āsef (m) / āsfe (f)","sorry"],
+ ["مش مشكلة","mish mushkile","no problem"],
+ ["أيوة","aywa","yes"],
+ ["لأ","la2","no"],
+ ["ممكن...؟","mumken...?","can I / may I...?"],
+ ["ما بعرف","ma ba3ref","I don't know"],
+ ["مش فاهم","mish fāhem (m) / fāhme (f)","I don't understand"],
+ ["شوي شوي","shway shway","slowly / bit by bit"],
+ ["عيد، لو سمحت","3īd, law samaḥt","repeat, please"]]},
+{id:"numbers", title:"Numbers & Shopping", ar:"الأرقام والتسوق", note:"Bargaining in a Palestinian or Jordanian souq is social, not rude. Open with 'addēsh hāda?', look unconvinced, and try 'ghāli kthīr!' with a smile.", phrases:[
+ ["واحد، تنين، تلاتة","wāḥad, tnēn, talāte","one, two, three"],
+ ["أربعة، خمسة، ستة","arba3a, khamse, sitte","four, five, six"],
+ ["سبعة، تمانية، تسعة، عشرة","sab3a, tamānye, tis3a, 3ashara","seven, eight, nine, ten"],
+ ["قديش هاد؟","addēsh hāda?","how much is this?"],
+ ["غالي كثير","ghāli kthīr","too expensive"],
+ ["في تخفيض؟","fi takhfīḍ?","is there a discount?"],
+ ["بدي هاد","biddi hāda","I want this one"],
+ ["بس بتفرج","bas batfarraj","just looking"],
+ ["رخيص","rkhīṣ","cheap"],
+ ["مصاري","maṣāri","money"],
+ ["الحساب، لو سمحت","il-ḥsāb, law samaḥt","the bill, please"]]},
+{id:"food", title:"Food & Ordering", ar:"الأكل", note:"'ṣaḥtēn!' (two healths) is said to anyone eating. In Jordan you must try mansaf; in Palestine, maqlūbe and knafeh. Refusing seconds takes at least three tries.", phrases:[
+ ["بدي...","biddi...","I want..."],
+ ["شو في للأكل؟","shū fi lal-akel?","what is there to eat?"],
+ ["أنا جعان","ana ja3ān (m) / ja3āne (f)","I'm hungry"],
+ ["أنا عطشان","ana 3aṭshān (m) / 3aṭshāne (f)","I'm thirsty"],
+ ["كثير زاكي","kthīr zāki","really delicious"],
+ ["صحتين","ṣaḥtēn","bon appétit"],
+ ["قهوة","ahwe","coffee"],
+ ["شاي","shay","tea"],
+ ["مي","mayy","water"],
+ ["خبز","khubez","bread"],
+ ["بدك إشي تاني؟","biddak ishi tāni?","do you want anything else?"],
+ ["لأ شكراً، هيك منيح","la2 shukran, hēk mnīḥ","no thanks, this is good"]]},
+{id:"directions", title:"Getting Around", ar:"الطرق والمواصلات", note:"A 'serfīs' is the shared taxi that runs fixed routes in Amman, Ramallah, and everywhere between. Yell 'wa22ef hōn!' when you want out.", phrases:[
+ ["وين...؟","wēn...?","where is...?"],
+ ["وين الحمام؟","wēn il-ḥammām?","where's the bathroom?"],
+ ["على طول","3ala ṭūl","straight ahead"],
+ ["على اليمين","3al-yamīn","on the right"],
+ ["على الشمال","3ash-shmāl","on the left"],
+ ["قريب","arīb","near"],
+ ["بعيد","b3īd","far"],
+ ["سرفيس","serfīs","shared taxi"],
+ ["وقف هون، لو سمحت","wa22ef hōn, law samaḥt","stop here, please"],
+ ["قديش الأجرة؟","addēsh il-ujra?","how much is the fare?"],
+ ["أنا ضايع","ana ḍāye3 (m) / ḍāy3a (f)","I'm lost"]]},
+{id:"family", title:"Family & Friends", ar:"العيلة", note:"Family is the first topic of small talk. 'kīf il-3ēle?' (how's the family?) is asked constantly — the answer is always 'mnīḥīn, il-ḥamdilla'.", phrases:[
+ ["عيلتي","3ēlti","my family"],
+ ["أبوي","abūy","my dad"],
+ ["إمي","immi","my mom"],
+ ["أخوي","akhūy","my brother"],
+ ["أختي","ukhti","my sister"],
+ ["جوزي","jōzi","my husband"],
+ ["مرتي","marti","my wife"],
+ ["صاحبي","ṣāḥbi (m) / ṣāḥibti (f)","my friend"],
+ ["جيران","jīrān","neighbors"],
+ ["كيف العيلة؟","kīf il-3ēle?","how's the family?"],
+ ["كبير","kbīr","big / old"],
+ ["صغير","zghīr","small / young"]]},
+{id:"plans", title:"Making Plans & Time", ar:"المواعيد", note:"'yalla' does everything: let's go, hurry up, okay bye, come on. 'inshalla' after any plan is mandatory — it can mean yes, maybe, or a polite never.", phrases:[
+ ["يلا","yalla","let's go / come on"],
+ ["اليوم","il-yōm","today"],
+ ["بكرة","bukra","tomorrow"],
+ ["مبارح","mbāreḥ","yesterday"],
+ ["هلق","halla2","now"],
+ ["بعدين","ba3dēn","later"],
+ ["شو بتعمل بكرة؟","shū bti3mal bukra?","what are you doing tomorrow?"],
+ ["خلينا نلتقي","khallīna niltiqi","let's meet up"],
+ ["أي ساعة؟","ay sā3a?","at what time?"],
+ ["أنا مشغول","ana mashghūl (m) / mashghūle (f)","I'm busy"],
+ ["ما في مانع","ma fi māne3","sure, why not"],
+ ["شو رايك؟","shū rāyak?","what do you think?"]]},
+{id:"feelings", title:"Feelings & Small Talk", ar:"المشاعر", note:"'wallah?' (really?) and '3an jad?' (seriously?) keep any conversation going. 'ma3lesh' smooths over everything — it means 'it's fine, don't worry about it'.", phrases:[
+ ["كيف الجو؟","kīf il-jaw?","how's the weather?"],
+ ["شوب","shōb","hot (weather)"],
+ ["برد","bard","cold"],
+ ["مبسوط","mabsūṭ (m) / mabsūṭa (f)","happy"],
+ ["زعلان","za3lān (m) / za3lāne (f)","upset / sad"],
+ ["تعبان","ta3bān (m) / ta3bāne (f)","tired"],
+ ["مشتاقلك","mishtā2lak","I miss you"],
+ ["والله؟","wallah?","really? / I swear"],
+ ["عن جد؟","3an jad?","seriously?"],
+ ["إن شالله","inshalla","hopefully / God willing"],
+ ["طيب","ṭayyeb","okay / fine"],
+ ["معلش","ma3lesh","it's okay / never mind"]]},
+{id:"glue", title:"Connectors & Flavor", ar:"كلمات بتربط الحكي", note:"These little words are what make you sound local. Levantines say 'ya3ni' every third sentence. Master these and your Arabic stops sounding like a textbook.", phrases:[
+ ["يعني","ya3ni","I mean / like / y'know"],
+ ["بس","bas","but / only / enough"],
+ ["كمان","kamān","also / too"],
+ ["ليش؟","lēsh?","why?"],
+ ["عشان","3ashān","because / in order to"],
+ ["إذا","iza","if"],
+ ["هيك","hēk","like this / so"],
+ ["خلص","khalaṣ","done / enough / that's it"],
+ ["أكيد","akīd","for sure"],
+ ["ممتاز","mumtāz","excellent"],
+ ["شو يعني...؟","shū ya3ni...?","what does ... mean?"],
+ ["كيف بقول... بالعربي؟","kīf ba2ūl ... bil-3arabi?","how do I say ... in Arabic?"]]}
+];
+
+const MEDIA = {
+ podcasts:[
+  ["Learn Falasteeni","Podcast","Free conversational Palestinian Arabic lessons for English speakers. The closest match to this app's dialect.","Search “Learn Falasteeni” on Spotify or Apple Podcasts"],
+  ["Tips for Learning Levantine Arabic","Podcast","By Shababeek center in Amman, Jordan — coaching tips for learning spoken Levantine.","Search “Shababeek” on your podcast app"],
+  ["Learn Levantine Arabic: Marhabtayn","Podcast","Slow, real conversations that rise in difficulty. Great for beginners.","Search “Marhabtayn” on your podcast app"],
+  ["Simple & Easy Arabic Podcast","Podcast","One of the strongest beginner options for Levantine dialect listening.","Search “Simple & Easy Arabic” on your podcast app"],
+  ["Learn Levantine Arabic with Livi","Podcast","Everyday topics (shopping, travel, routines) with a native speaker correcting a learner — very relatable.","https://podcasts.apple.com/us/podcast/learn-levantine-arabic-with-livi/id1515598585"]],
+ shows:[
+  ["AlRawabi School for Girls","Netflix series","Jordanian teen drama — exactly the dialect you're learning, with subtitles.",""],
+  ["Jinn","Netflix series","Jordanian supernatural drama set in Petra. Casual young-people speech.",""],
+  ["Farha","Netflix film","Jordanian film in Palestinian dialect, set in 1948.",""],
+  ["The Present","Netflix short film","Oscar-nominated Palestinian short — 25 min of pure everyday dialect.",""]],
+ music:[
+  ["47SOUL","Shamstep","Palestinian-Jordanian electro-dabke. Anthems you'll hear at every wedding.",""],
+  ["Elyanna","Pop","Palestinian-Chilean star singing in Levantine Arabic.",""],
+  ["DAM","Hip-hop","Pioneering Palestinian rap — fast, but the lyrics videos help.",""],
+  ["El Morabba3","Indie rock","Jordanian alternative band from Amman.",""],
+  ["Autostrad","Funk/rock","Jordanian band, playful everyday lyrics.",""]],
+ video:[
+  ["Playaling","Website","Real Levantine videos with clickable, translated subtitles.","https://playaling.com"],
+  ["Easy Arabic (Easy Languages)","YouTube","Street interviews in Jordan & Palestine with dual subtitles.","Search “Easy Arabic” on YouTube"]]
+};
+
+const BADGES = [
+ ["first","🌱","First Lesson",s=>s.completed.length>=1],
+ ["streak3","🔥","3-Day Streak",s=>s.bestStreak>=3],
+ ["streak7","⚡","7-Day Streak",s=>s.bestStreak>=7],
+ ["streak14","🌟","14-Day Streak",s=>s.bestStreak>=14],
+ ["streak30","🏆","30-Day Streak",s=>s.bestStreak>=30],
+ ["xp100","💯","100 XP",s=>s.xp>=100],
+ ["xp500","🚀","500 XP",s=>s.xp>=500],
+ ["half","📗","5 Lessons",s=>s.completed.length>=5],
+ ["all","🎓","All 10 Lessons",s=>s.completed.length>=10],
+ ["listener","🎧","First Listen",s=>s.listens>=1],
+ ["fan","📻","10 Listens",s=>s.listens>=10],
+ ["cards","🃏","50 Cards Reviewed",s=>s.reviews>=50]
+];
+
+const DAILY_GOAL = 20;
+
+/* ---------------- STATE ---------------- */
+function today(){ return new Date().toISOString().slice(0,10); }
+function yesterday(){ const d=new Date(); d.setDate(d.getDate()-1); return d.toISOString().slice(0,10); }
+
+let S;
+function load(){
+  try{ S = JSON.parse(localStorage.getItem("yalla_v1")) || null; }catch(e){ S=null; }
+  if(!S) S = {xp:0, streak:0, bestStreak:0, lastGoalDate:null, dailyXp:0, dailyDate:today(),
+              completed:[], boxes:{}, badges:[], listens:0, reviews:0, lastListen:{},
+              chat:[], chatMsgs:0, chatXpToday:0, apiKey:""};
+  if(S.chat===undefined){ S.chat=[]; S.chatMsgs=0; S.chatXpToday=0; S.apiKey=""; }
+  if(S.dailyDate!==today()){ S.dailyXp=0; S.chatXpToday=0; S.dailyDate=today(); }
+  if(S.lastGoalDate && S.lastGoalDate!==today() && S.lastGoalDate!==yesterday() && S.streak>0){
+    S.streak=0; save();
+    setTimeout(()=>toast("Streak reset — start a new one today! 💪"),600);
+  }
+  save();
+}
+function save(){ localStorage.setItem("yalla_v1", JSON.stringify(S)); }
+
+function addXp(n, why){
+  S.xp+=n; S.dailyXp+=n;
+  let msg = "+"+n+" XP"+(why?" — "+why:"");
+  if(S.dailyXp>=DAILY_GOAL && S.lastGoalDate!==today()){
+    S.streak = (S.lastGoalDate===yesterday()) ? S.streak+1 : 1;
+    S.bestStreak = Math.max(S.bestStreak,S.streak);
+    S.lastGoalDate = today();
+    msg = "🎉 Daily goal hit! Streak: "+S.streak+" 🔥";
+  }
+  checkBadges();
+  save(); renderHeader(); toast(msg);
+}
+function checkBadges(){
+  BADGES.forEach(([id,ico,nm,fn])=>{
+    if(!S.badges.includes(id) && fn(S)){ S.badges.push(id); setTimeout(()=>toast(ico+" Badge earned: "+nm+"!"),900); }
+  });
+}
+
+/* ---------------- HELPERS ---------------- */
+const $ = s=>document.querySelector(s);
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2400); }
+function arVoices(){ return window.speechSynthesis? speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith("ar")):[]; }
+function bestArabicVoice(){
+  const vs=arVoices(); if(!vs.length) return null;
+  if(S.voiceName){ const p=vs.find(v=>v.name===S.voiceName); if(p) return p; }
+  const score=v=>{ const n=v.name.toLowerCase(); let s=0;
+    if(n.includes("premium"))s+=4; if(n.includes("enhanced"))s+=3; if(n.includes("natural"))s+=3;
+    if(n.includes("majed"))s+=2; if(n.includes("laila")||n.includes("tarik")||n.includes("hoda"))s+=2;
+    if(v.localService)s+=1; return s; };
+  return vs.sort((a,b)=>score(b)-score(a))[0];
+}
+let curAudio=null;
+async function speak(txt){
+  // Neural voice (free via Puter) — much more human; falls back to device voice
+  if(S.neuralVoice){
+    try{
+      if(!window.puter) await new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://js.puter.com/v2/";s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+      if(curAudio){ curAudio.pause(); curAudio=null; }
+      if(window.speechSynthesis) speechSynthesis.cancel();
+      const a=await window.puter.ai.txt2speech(txt,{voice:"Hala",engine:"neural",language:"ar-AE"});
+      curAudio=a; a.play(); return;
+    }catch(e){ toast("Neural voice unavailable — using device voice"); }
+  }
+  if(!window.speechSynthesis) return toast("Audio not available here");
+  speechSynthesis.cancel();
+  // split into sentences with natural pauses instead of one robotic run-on
+  const parts=txt.split(/(?<=[.!؟?،])\s+|\s*\.\s+/).filter(p=>p.trim());
+  const v=bestArabicVoice();
+  (parts.length?parts:[txt]).forEach(p=>{
+    const u=new SpeechSynthesisUtterance(p.trim());
+    u.lang=(v&&v.lang)||"ar"; u.rate=.88; u.pitch=1.02;
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  });
+}
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function renderHeader(){
+  $("#hStreak").textContent=S.streak; $("#hXp").textContent=S.xp;
+  $("#hLv").textContent=Math.floor(S.xp/100)+1;
+}
+
+/* ---------------- VIEWS ---------------- */
+let tab="home";
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ tab=b.dataset.t;
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b)); render(); });
+
+function render(){
+  const m=$("#main");
+  if(tab==="home") m.innerHTML=homeView();
+  else if(tab==="lessons") m.innerHTML=lessonsView();
+  else if(tab==="review") reviewView(m);
+  else if(tab==="talk") talkView();
+  else if(tab==="media") m.innerHTML=mediaView();
+  window.scrollTo(0,0);
+}
+
+function homeView(){
+  const pct=Math.min(100,Math.round(S.dailyXp/DAILY_GOAL*100));
+  const deg=pct*3.6;
+  const wonToday = S.lastGoalDate===today();
+  return `
+  <div class="card">
+    <div class="goalwrap">
+      <div class="ring" style="border-radius:50%;background:conic-gradient(var(--olive) ${deg}deg,var(--sand) ${deg}deg);display:flex;align-items:center;justify-content:center">
+        <div style="width:68px;height:68px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px">${pct}%</div>
+      </div>
+      <div>
+        <h2>${wonToday? "Daily goal done! 🎉":"Today's goal"}</h2>
+        <p class="sub">${S.dailyXp} / ${DAILY_GOAL} XP today. ${wonToday? "Come back tomorrow to keep your 🔥 "+S.streak+"-day streak alive.":"Earn "+Math.max(0,DAILY_GOAL-S.dailyXp)+" more XP to "+(S.streak>0?"keep":"start")+" your streak."}</p>
+        <div class="mt"><button class="btn" onclick="goNextLesson()">${S.completed.length>=LESSONS.length?"Practice cards":"Continue learning"} →</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Your progress</h2>
+    <p class="sub">🔥 Current streak: <b>${S.streak}</b> day${S.streak===1?"":"s"} · Best: <b>${S.bestStreak}</b> · Lessons done: <b>${S.completed.length}/${LESSONS.length}</b> · Media listens: <b>${S.listens}</b></p>
+  </div>
+  <div class="card">
+    <h2>Badges</h2>
+    <div class="badges">${BADGES.map(([id,ico,nm])=>`<div class="badge ${S.badges.includes(id)?"won":""}"><div class="ico">${ico}</div><div class="nm">${nm}</div></div>`).join("")}</div>
+  </div>
+  <div class="card">
+    <h3>🗣️ Voice settings</h3>
+    <p class="sub"><b>✨ Neural voice (recommended):</b> a much more human Arabic voice, free via Puter — needs internet. Falls back to your device voice offline.</p>
+    <p class="mt"><button class="btn sm ${S.neuralVoice?"":"ghost"}" onclick="toggleNeural()">${S.neuralVoice?"Neural voice: ON":"Turn on neural voice"}</button>
+    <button class="btn sm ghost" onclick="speak('مرحبا! كيف حالك؟ أنا رانيا. تشرفنا!')">▶ Test</button></p>
+    <p class="sub mt"><b>Device voice</b> (offline fallback) — pick the best one installed:</p>
+    <div class="chatrow mt">
+      <select id="voiceSel" style="flex:1;border:2px solid var(--line);border-radius:12px;padding:10px;font-size:14px;background:var(--card)" onchange="setVoice(this.value)">
+        ${voiceOptions()}
+      </select>
+      <button class="btn sm ghost" onclick="testDeviceVoice()">▶ Test</button>
+    </div>
+    <p class="sub mt"><b>iPhone tip:</b> for a much more human voice, go to Settings → Accessibility → Spoken Content → Voices → Arabic, and download the <b>Enhanced</b> or <b>Premium</b> version (e.g. Majed Enhanced — free, ~150 MB). The app will pick it up automatically.</p>
+  </div>
+  <div class="card">
+    <h3>Reading the transliteration</h3>
+    <p class="sub"><b>3</b> = ع (deep "a" from the throat) · <b>2</b> = glottal stop (uh-oh) · <b>ḥ</b> = heavy breathy H · <b>kh</b> = ch as in "loch" · <b>gh</b> = French R. Palestinian/Jordanian tip: ق is usually said as a glottal stop in cities ("ahwe" for قهوة) or hard "g" in the countryside and much of Jordan ("gahwe").</p>
+  </div>`;
+}
+
+function voiceOptions(){
+  const vs=arVoices();
+  if(!vs.length) return `<option>No Arabic voice found — audio may be limited</option>`;
+  const cur=bestArabicVoice();
+  return `<option value="">Auto (best: ${cur?cur.name:"?"})</option>`+
+    vs.map(v=>`<option value="${esc(v.name)}" ${S.voiceName===v.name?"selected":""}>${esc(v.name)} (${v.lang})${/enhanced|premium|natural/i.test(v.name)?" ★":""}</option>`).join("");
+}
+window.setVoice=function(name){ S.voiceName=name; save(); if(name){ const nv=S.neuralVoice; S.neuralVoice=false; speak("مرحبا!"); S.neuralVoice=nv; } };
+window.testDeviceVoice=function(){ const nv=S.neuralVoice; S.neuralVoice=false; speak("مرحبا! كيف حالك؟ أنا رانيا."); S.neuralVoice=nv; };
+window.toggleNeural=function(){ S.neuralVoice=!S.neuralVoice; save(); render(); if(S.neuralVoice) speak("مرحبا! أنا رانيا. كيف حالك؟"); };
+
+function goNextLesson(){
+  const next=LESSONS.find(l=>!S.completed.includes(l.id));
+  if(next){ tab="lessons"; syncNav(); openLesson(next.id); }
+  else { tab="review"; syncNav(); render(); }
+}
+function syncNav(){ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.t===tab)); }
+
+function lessonsView(){
+  return `<div class="lgrid">`+LESSONS.map((l,i)=>{
+    const done=S.completed.includes(l.id);
+    return `<div class="card lcard" onclick="openLesson('${l.id}')">
+      ${done?'<span class="done">✔</span>':""}
+      <span class="pill">Lesson ${i+1}</span>
+      <h2 style="margin-top:8px">${l.title}</h2>
+      <div class="ar" style="font-size:18px;color:var(--muted)">${l.ar}</div>
+      <p class="sub mt">${l.phrases.length} phrases · quiz +XP</p>
+    </div>`;}).join("")+`</div>`;
+}
+
+window.openLesson=function(id){
+  const l=LESSONS.find(x=>x.id===id);
+  $("#main").innerHTML=`
+  <button class="btn ghost sm" onclick="render()">← All lessons</button>
+  <div class="card mt">
+    <span class="pill">Lesson</span>
+    <h2 style="margin-top:8px">${l.title} · <span class="ar">${l.ar}</span></h2>
+    <div class="note">💡 ${l.note}</div>
+    ${l.phrases.map(([ar,tr,en],i)=>`
+      <div class="phrase">
+        <button class="spk" onclick="speak('${ar.replace(/'/g,"\\'")}')" title="listen">🔊</button>
+        <div style="flex:1">
+          <div class="tr">${esc(tr)}</div>
+          <div class="en">${esc(en)}</div>
+        </div>
+        <div class="arb ar">${ar}</div>
+      </div>`).join("")}
+    <div class="center mt"><button class="btn" onclick="startQuiz('${l.id}')">Start the quiz →</button></div>
+  </div>`;
+  window.scrollTo(0,0);
+};
+
+/* ---------------- QUIZ ---------------- */
+let Q=null;
+window.startQuiz=function(id){
+  const l=LESSONS.find(x=>x.id===id);
+  const picks=shuffle(l.phrases).slice(0,8);
+  Q={lesson:l, qs:picks.map(p=>({p, dir:Math.random()<0.5?"a2e":"e2a"})), i:0, right:0};
+  quizStep();
+};
+function quizStep(){
+  if(Q.i>=Q.qs.length) return quizDone();
+  const {p,dir}=Q.qs[Q.i];
+  const pool=Q.lesson.phrases.filter(x=>x!==p);
+  const distract=shuffle(pool).slice(0,3);
+  const opts=shuffle([p,...distract]);
+  const prompt = dir==="a2e" ? `<div class="ar big">${p[0]}</div><p class="sub">${esc(p[1])}</p>` : `<div class="big" style="font-size:24px;font-weight:700">${esc(p[2])}</div>`;
+  const label = x => dir==="a2e" ? esc(x[2]) : `<span class="ar" style="font-size:20px">${x[0]}</span><br><span class="sub">${esc(x[1])}</span>`;
+  $("#main").innerHTML=`
+  <div class="card">
+    <div class="qbar"><div style="width:${Q.i/Q.qs.length*100}%"></div></div>
+    <p class="sub">${Q.lesson.title} · question ${Q.i+1} of ${Q.qs.length}</p>
+    <div class="center mt">${prompt}</div>
+    <div class="opts">${opts.map((x,k)=>`<button class="opt" data-k="${k}">${label(x)}</button>`).join("")}</div>
+  </div>`;
+  const btns=[...document.querySelectorAll(".opt")];
+  btns.forEach((b,k)=>b.onclick=()=>{
+    const ok = opts[k]===p;
+    btns.forEach(x=>x.onclick=null);
+    b.classList.add(ok?"right":"wrong");
+    if(!ok) btns[opts.indexOf(p)].classList.add("right");
+    if(ok){ Q.right++; addXp(2,"correct"); }
+    if(dir==="e2a") speak(p[0]);
+    setTimeout(()=>{ Q.i++; quizStep(); }, ok?800:1600);
+  });
+}
+function quizDone(){
+  const first=!S.completed.includes(Q.lesson.id);
+  const pass=Q.right>=6;
+  if(pass && first){ S.completed.push(Q.lesson.id); addXp(10,"lesson complete!"); }
+  Q.lesson.phrases.forEach(p=>{ const k=p[1]; if(!(k in S.boxes)) S.boxes[k]=0; });
+  checkBadges(); save(); renderHeader();
+  $("#main").innerHTML=`
+  <div class="card center">
+    <div class="big">${pass?"🎉":"💪"}</div>
+    <h2 class="mt">${Q.right} / ${Q.qs.length} correct</h2>
+    <p class="sub mt">${pass? (first?"Lesson complete! Its phrases are now in your Review deck.":"Nice — lesson refreshed.") : "You need 6 to pass — give it one more shot, you're close."}</p>
+    <div class="frow mt">
+      <button class="btn ghost" onclick="openLesson('${Q.lesson.id}')">Review phrases</button>
+      <button class="btn" onclick="${pass?"render()":"startQuiz('"+Q.lesson.id+"')"}">${pass?"Back to lessons":"Try again"}</button>
+    </div>
+  </div>`;
+}
+
+/* ---------------- FLASHCARDS ---------------- */
+function dueCards(){
+  const known=Object.keys(S.boxes);
+  const all=[]; LESSONS.forEach(l=>l.phrases.forEach(p=>{ if(known.includes(p[1])) all.push(p); }));
+  return shuffle(all.sort((a,b)=>(S.boxes[a[1]]||0)-(S.boxes[b[1]]||0)).slice(0,Math.max(10,Math.floor(all.length/3))));
+}
+let R=null;
+function reviewView(m){
+  const known=Object.keys(S.boxes).length;
+  if(!known){ m.innerHTML=`<div class="card center"><div class="big">🃏</div><h2 class="mt">No cards yet</h2><p class="sub mt">Finish a lesson quiz and its phrases land here for daily review.</p><button class="btn mt" onclick="goNextLesson()">Do a lesson</button></div>`; return; }
+  R={deck:dueCards(), i:0};
+  cardStep();
+}
+function cardStep(){
+  if(R.i>=R.deck.length){
+    $("#main").innerHTML=`<div class="card center"><div class="big">✅</div><h2 class="mt">Review done!</h2><p class="sub mt">${R.deck.length} cards reviewed. Come back tomorrow — repetition is everything.</p><button class="btn mt" onclick="render()">Again</button></div>`;
+    return;
+  }
+  const p=R.deck[R.i];
+  $("#main").innerHTML=`
+  <p class="sub center">Card ${R.i+1} of ${R.deck.length} · tap to flip</p>
+  <div class="fcard mt" id="fc" onclick="this.classList.toggle('flip')">
+    <div class="finner">
+      <div class="fface"><div class="big" style="font-weight:700;font-size:24px">${esc(p[2])}</div><p class="sub">flip for the Arabic</p></div>
+      <div class="fface fback"><div class="ar big">${p[0]}</div><div style="font-weight:700">${esc(p[1])}</div>
+        <button class="spk" onclick="event.stopPropagation();speak('${p[0].replace(/'/g,"\\'")}')">🔊</button></div>
+    </div>
+  </div>
+  <div class="frow">
+    <button class="btn ghost" onclick="gradeCard(0)">😅 Again</button>
+    <button class="btn" onclick="gradeCard(1)">✅ Got it (+1 XP)</button>
+  </div>`;
+}
+window.gradeCard=function(ok){
+  const p=R.deck[R.i]; const k=p[1];
+  S.boxes[k]=ok? (S.boxes[k]||0)+1 : 0;
+  S.reviews++; if(ok) addXp(1,"card"); else {checkBadges(); save();}
+  R.i++; cardStep();
+};
+
+/* ---------------- TALK (AI partner) ---------------- */
+const SYS_PROMPT = `You are Rania, a warm Palestinian-Jordanian conversation partner helping a complete beginner practice spoken Levantine Arabic. Keep every reply SHORT (max 3 short lines). Format each Arabic sentence as: Arabic script, then (transliteration), then - English translation. Use ONLY Palestinian/Jordanian dialect, never MSA. If the learner makes a mistake, correct it gently in one line, then continue. Always end with one simple question to keep the conversation going. If they write in English, reply bilingually and encourage them to try Arabic. Never use markdown.`;
+
+function aiMode(){
+  if(window.cowork && window.cowork.askClaude) return "cowork";
+  if(S.apiKey) return "api";
+  if(S.gemKey) return "gemini";
+  if(S.usePuter && window.puter && window.puter.ai) return "puter";
+  return "free";
+}
+function loadPuter(cb){
+  if(window.puter) return cb&&cb();
+  const s=document.createElement("script"); s.src="https://js.puter.com/v2/";
+  s.onload=()=>cb&&cb(); s.onerror=()=>{ toast("Couldn't load Puter here — works on the hosted/iPhone version."); };
+  document.head.appendChild(s);
+}
+function speakArabic(text){
+  const m=text.match(/[؀-ۿ][؀-ۿ\s،؟!.]*/g);
+  if(m) speak(m.join(" . "));
+}
+
+/* free built-in partner (no account, works offline) */
+const BOT_OPENERS=["مرحبا! (marḥaba!) - Hello!\nشو اسمك؟ (shū ismak?) - What's your name?"];
+const BOT_RULES=[
+ [/(اسمي|ismi|my name)/i, ["أهلاً وسهلاً! (ahlan w sahlan!) - Welcome!\nتشرفنا! من وين إنت؟ (tsharrafna! min wēn inta?) - Nice to meet you! Where are you from?"]],
+ [/(أنا من|ana min|i'?m from|from)/i, ["حلو كثير! (ḥilu kthīr!) - Very nice!\nكيف حالك اليوم؟ (kīf ḥālak il-yōm?) - How are you today?"]],
+ [/(منيح|mnih|mnee|الحمد|hamdilla|tamam|تمام|good|fine|great)/i, ["الحمد لله! (il-ḥamdilla!) - Thank God!\nإنت جعان؟ شو بتحب تاكل؟ (inta ja3ān? shū bitḥebb tākul?) - Are you hungry? What do you like to eat?"]],
+ [/(جعان|ja3an|hungry|falafel|فلافل|حمص|hummus|mansaf|منسف|مقلوبة|maqlub|eat|أكل|akel)/i, ["زاكي! أنا بحب المنسف كثير. (zāki! ana baḥebb il-mansaf kthīr.) - Delicious! I love mansaf a lot.\nبتشرب قهوة ولا شاي؟ (btishrab ahwe walla shay?) - Do you drink coffee or tea?"]],
+ [/(قهوة|ahwe|coffee|شاي|shay|tea)/i, ["أنا كمان! (ana kamān!) - Me too!\nشو بتعمل بكرة؟ (shū bti3mal bukra?) - What are you doing tomorrow?"]],
+ [/(بكرة|bukra|tomorrow|مشغول|mashghul|busy|work|شغل)/i, ["إن شالله يوم حلو! (inshalla yōm ḥilu!) - Hopefully a nice day!\nكيف الجو عندك؟ (kīf il-jaw 3indak?) - How's the weather where you are?"]],
+ [/(شوب|shob|hot|برد|bard|cold|جو|jaw|weather)/i, ["والله؟ هون الجو حلو. (wallah? hōn il-jaw ḥilu.) - Really? The weather here is nice.\nعندك عيلة كبيرة؟ (3indak 3ēle kbīre?) - Do you have a big family?"]],
+ [/(عيلة|3ele|family|أخ|akh|أخت|ukht|إمي|immi|أبوي|abuy)/i, ["الله يخليلك ياهم! (aḷḷa ykhallīlak yāhom!) - May God keep them for you!\nشو بتحب تعمل بوقت الفراغ؟ (shū bitḥebb ti3mal b-wa2t il-farāgh?) - What do you like to do in your free time?"]],
+ [/(مرحبا|marhaba|hello|hi|أهلا|ahlan|هلا|hala)/i, ["أهلين! (ahlēn!) - Hi there!\nكيف حالك؟ (kīf ḥālak?) - How are you?"]],
+ [/(شكرا|shukran|thank)/i, ["عفواً! (3afwan!) - You're welcome!\nيلا نكمل — شو بتحب نحكي عنه؟ (yalla nkammel — shū bitḥebb niḥki 3anno?) - Let's continue — what do you want to talk about?"]],
+ [/(مع السلامة|salame|bye|خلص|khalas)/i, ["مع السلامة! (ma3 is-salāme!) - Goodbye!\nممتاز اليوم، شفتك بكرة إن شالله! (mumtāz il-yōm, shuftak bukra inshalla!) - Great job today, see you tomorrow hopefully!"]]
+];
+const BOT_FALLBACKS=[
+ "منيح! (mnīḥ!) - Good!\nقلي، شو أخبارك؟ (illi, shū akhbārak?) - Tell me, what's new with you?",
+ "ماشي! (māshi!) - Okay!\nجرب بالعربي: قول \"أنا مبسوط اليوم\" (ana mabsūṭ il-yōm) - Try in Arabic: say \"I'm happy today\"",
+ "طيب! (ṭayyeb!) - Alright!\nشو بتحب أكثر إشي؟ (shū bitḥebb aktar ishi?) - What do you like most?",
+ "هيك بالظبط! (hēk biẓ-ẓabṭ!) - Just like that!\nكمان سؤال: وين ساكن؟ (kamān su2āl: wēn sāken?) - Another question: where do you live?"
+];
+function freeBotReply(userText){
+  for(const [re,replies] of BOT_RULES){ if(re.test(userText)) return replies[Math.floor(Math.random()*replies.length)]; }
+  return BOT_FALLBACKS[Math.floor(Math.random()*BOT_FALLBACKS.length)];
+}
+
+async function aiReply(userText){
+  const mode=aiMode();
+  if(mode==="free") return freeBotReply(userText);
+  const hist=S.chat.slice(-12).map(m=>(m.role==="user"?"Learner: ":"Rania: ")+m.text).join("\n");
+  if(mode==="cowork"){
+    const r=await window.cowork.askClaude(SYS_PROMPT+"\n\nConversation so far:\n"+hist+"\nLearner: "+userText+"\n\nReply as Rania:");
+    return typeof r==="string"? r : (r && (r.text||r.content)) || "معلش، جرب كمان مرة (ma3lesh, jarreb kamān marra) - sorry, try again";
+  }
+  const msgs=[...S.chat.slice(-12).map(m=>({role:m.role==="user"?"user":"assistant",content:m.text})),{role:"user",content:userText}];
+  if(mode==="api"){
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
+      "content-type":"application/json","x-api-key":S.apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:"claude-haiku-4-5",max_tokens:300,system:SYS_PROMPT,messages:msgs})});
+    if(!res.ok) throw new Error("API error "+res.status);
+    const d=await res.json();
+    return d.content.map(c=>c.text||"").join("");
+  }
+  if(mode==="gemini"){
+    const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(S.gemKey),
+      {method:"POST",headers:{"content-type":"application/json"},
+       body:JSON.stringify({system_instruction:{parts:[{text:SYS_PROMPT}]},
+         contents:msgs.map(m=>({role:m.role==="user"?"user":"model",parts:[{text:m.content}]}))})});
+    if(!res.ok) throw new Error("Gemini error "+res.status);
+    const d=await res.json();
+    return d.candidates[0].content.parts.map(p=>p.text||"").join("");
+  }
+  if(mode==="puter"){
+    const r=await window.puter.ai.chat([{role:"system",content:SYS_PROMPT},...msgs]);
+    if(typeof r==="string") return r;
+    let c=r && r.message && r.message.content;
+    if(Array.isArray(c)) c=c.map(x=>x.text||"").join("");
+    return c || (r&&r.text) || String(r);
+  }
+  throw new Error("no AI mode");
+}
+
+function talkView(){
+  const mode=aiMode();
+  const modeLabel = mode==="cowork" ? "✨ Full AI (Cowork)" : mode==="api" ? "✨ Full AI (Anthropic)" : mode==="gemini" ? "✨ Free AI (Gemini)" : mode==="puter" ? "✨ Free AI (Puter)" : "🤖 Free scripted partner";
+  if(!S.chat.length) S.chat.push({role:"ai", text:BOT_OPENERS[0]});
+  $("#main").innerHTML=`
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h2>💬 Talk with Rania</h2><span class="pill">${modeLabel}</span>
+    </div>
+    <p class="sub">Practice real conversation — reply in Arabic, transliteration, or English. +3 XP per message (max 15/day). Tap 🔊 to hear her.</p>
+    <div class="chatbox" id="chatbox">${S.chat.map(m=>msgHtml(m)).join("")}</div>
+    <div class="chips">
+      <button class="chip" onclick="chipSend('مرحبا! كيف حالك؟')">مرحبا! كيف حالك؟</button>
+      <button class="chip" onclick="chipSend('ana ja3ān!')">ana ja3ān!</button>
+      <button class="chip" onclick="chipSend('shū ya3ni «yalla»?')">what does "yalla" mean?</button>
+      <button class="chip" onclick="clearChat()">↺ restart</button>
+    </div>
+    <div class="chatrow">
+      <button class="mic" id="micBtn" onclick="toggleMic()" title="Speak instead of typing">🎤</button>
+      <input id="chatIn" placeholder="Speak 🎤 or type… (iḥki ma3i!)" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn" onclick="sendChat()">Send</button>
+    </div>
+    <p class="sub mt" style="display:flex;gap:8px;align-items:center">Mic language:
+      <button class="chip ${S.micLang!=="en-US"?"":""}" id="mAr" onclick="setMicLang('ar-JO')" style="${S.micLang!=="en-US"?"border-color:var(--terra);font-weight:700":""}">عربي</button>
+      <button class="chip" id="mEn" onclick="setMicLang('en-US')" style="${S.micLang==="en-US"?"border-color:var(--terra);font-weight:700":""}">English</button>
+    </p>
+  </div>
+  ${mode==="free"?`<div class="card"><h3>Get open-ended AI — free options</h3>
+    <p class="sub"><b>1. Puter (easiest — no key, no account, no card):</b> one tap and you're chatting with a full AI model.</p>
+    <button class="btn sm mt" onclick="enablePuter()">Enable Puter free AI</button>
+    <p class="sub mt"><b>2. Google Gemini (free key, ~1,500 chats/day):</b> get a free API key at aistudio.google.com — no credit card — and paste it here. Stored only on this device.</p>
+    <div class="chatrow mt"><input id="gemIn" placeholder="Gemini key: AIza..." type="password"><button class="btn sm ghost" onclick="saveGemKey()">Save</button></div>
+    <p class="sub mt"><b>3. Anthropic key (paid, best quality):</b> from console.anthropic.com.</p>
+    <div class="chatrow mt"><input id="keyIn" placeholder="sk-ant-..." type="password"><button class="btn sm ghost" onclick="saveKey()">Save</button></div>
+    <p class="sub mt">In Cowork, full AI is already included — no setup at all.</p></div>`
+  : mode!=="cowork"?`<p class="sub center mt"><button class="chip" onclick="dropKey()">Switch AI / remove keys</button></p>`:""}`;
+  const box=$("#chatbox"); box.scrollTop=box.scrollHeight;
+}
+function msgHtml(m){
+  if(m.role==="user") return `<div class="msg me">${esc(m.text)}</div>`;
+  return `<div class="msg ai">${esc(m.text)} <button class="spk" style="width:28px;height:28px;font-size:12px" onclick="speakFromMsg(this)">🔊</button></div>`;
+}
+window.speakFromMsg=function(btn){ speakArabic(btn.parentElement.textContent); };
+
+/* voice input (free, on-device dictation) */
+let rec=null, recOn=false;
+window.setMicLang=function(l){ S.micLang=l; save(); talkView(); };
+window.toggleMic=function(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR) return toast("Voice input isn't supported in this browser — on iPhone use Safari, or tap the 🎤 on the keyboard.");
+  if(recOn){ rec.stop(); return; }
+  speechSynthesis && speechSynthesis.cancel();
+  rec=new SR();
+  rec.lang=S.micLang||"ar-JO";
+  rec.interimResults=true; rec.continuous=false;
+  const btn=document.getElementById("micBtn");
+  rec.onstart=()=>{ recOn=true; btn.classList.add("rec"); btn.textContent="⏹"; };
+  rec.onresult=e=>{
+    const t=[...e.results].map(r=>r[0].transcript).join(" ").trim();
+    const inp=document.getElementById("chatIn"); if(inp) inp.value=t;
+    if(e.results[e.results.length-1].isFinal && t){ rec.stop(); sendChat(); }
+  };
+  rec.onerror=e=>{ toast(e.error==="not-allowed"?"Mic blocked — allow microphone access for this site.":"Mic error: "+e.error); };
+  rec.onend=()=>{ recOn=false; if(btn){ btn.classList.remove("rec"); btn.textContent="🎤"; } };
+  rec.start();
+};
+window.chipSend=function(t){ $("#chatIn").value=t; sendChat(); };
+window.clearChat=function(){ S.chat=[]; save(); talkView(); };
+window.saveKey=function(){ const v=$("#keyIn").value.trim(); if(!v) return; S.apiKey=v; save(); toast("Key saved — full AI on!"); talkView(); };
+window.saveGemKey=function(){ const v=$("#gemIn").value.trim(); if(!v) return; S.gemKey=v; save(); toast("Gemini key saved — free AI on!"); talkView(); };
+window.enablePuter=function(){ S.usePuter=true; save(); loadPuter(()=>{ toast("Puter AI enabled — yalla, iḥki!"); talkView(); }); };
+window.dropKey=function(){ S.apiKey=""; S.gemKey=""; S.usePuter=false; save(); talkView(); };
+window.sendChat=async function(){
+  const inp=$("#chatIn"); const t=inp.value.trim(); if(!t) return;
+  inp.value="";
+  S.chat.push({role:"user",text:t});
+  if(S.chatXpToday<15){ S.chatXpToday+=3; addXp(3,"conversation"); } else { save(); renderHeader(); }
+  const box=$("#chatbox");
+  box.insertAdjacentHTML("beforeend", msgHtml({role:"user",text:t}));
+  box.insertAdjacentHTML("beforeend", `<div class="msg ai" id="typing"><span class="dots">Rania is typing</span></div>`);
+  box.scrollTop=box.scrollHeight;
+  let reply;
+  try{ reply=await aiReply(t); }
+  catch(e){ reply="معلش! (ma3lesh!) - oops!\nConnection problem — check your key/internet, or use the free partner. ("+e.message+")"; }
+  document.getElementById("typing")?.remove();
+  S.chat.push({role:"ai",text:reply}); S.chat=S.chat.slice(-40); S.chatMsgs++; save();
+  box.insertAdjacentHTML("beforeend", msgHtml({role:"ai",text:reply}));
+  box.scrollTop=box.scrollHeight;
+  speakArabic(reply);
+};
+
+/* ---------------- MEDIA ---------------- */
+function mediaSection(title, icon, items, key){
+  return `<div class="card"><h2>${icon} ${title}</h2>`+items.map(([nm,kind,desc,link],i)=>{
+    const id=key+i;
+    const loggedToday=S.lastListen[id]===today();
+    const linkHtml = link.startsWith("http") ? `<a href="${link}" target="_blank" rel="noopener">Open ↗</a>` : (link?`<span class="sub">${esc(link)}</span>`:"");
+    return `<div class="mitem"><div>
+      <b>${esc(nm)}</b> <span class="pill">${kind}</span>
+      <p class="sub">${esc(desc)}</p>${linkHtml}
+    </div>
+    <button class="btn sm ${loggedToday?"ghost":""}" ${loggedToday?"disabled":""} onclick="logListen('${id}')">${loggedToday?"Logged ✓":"+5 XP"}</button></div>`;
+  }).join("")+`</div>`;
+}
+window.logListen=function(id){
+  S.lastListen[id]=today(); S.listens++; addXp(5,"media time"); render();
+};
+function mediaView(){
+  return `<div class="card" style="background:#f3efe4">
+    <h2>🎧 Immerse yourself</h2>
+    <p class="sub">Listened to an episode, watched a show, or played an album today? Log it — media time counts toward your daily goal (once per item per day).</p>
+  </div>`
+  + mediaSection("Podcasts for learners","🎙️",MEDIA.podcasts,"p")
+  + mediaSection("Shows & films (Netflix)","📺",MEDIA.shows,"s")
+  + mediaSection("Music","🎵",MEDIA.music,"m")
+  + mediaSection("Video with subtitles","▶️",MEDIA.video,"v");
+}
+
+/* ---------------- INIT ---------------- */
+load(); renderHeader(); render();
+if(S.usePuter) loadPuter();
+if(window.speechSynthesis){
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged=()=>{ if(tab==="home") render(); };
+}
+</script>
+</body>
+</html>
